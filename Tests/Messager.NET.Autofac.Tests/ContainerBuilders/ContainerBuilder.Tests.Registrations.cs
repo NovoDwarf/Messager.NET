@@ -1,4 +1,6 @@
 using Autofac;
+using FluentAssertions;
+using FluentAssertions.Execution;
 using Messager.NET.Autofac.Extensions;
 using Messager.NET.Factories;
 using Messager.NET.Receivers;
@@ -10,8 +12,15 @@ namespace Messager.NET.Autofac.Tests.ContainerBuilders;
 [TestFixture]
 public sealed partial class ContainerBuilder_Tests
 {
-    [Test]
-    public void AddMessager_ShouldRegisterPubSubAbstractions()
+    [TestCase(typeof(ISender<string>))]
+    [TestCase(typeof(IReceiver<string>))]
+    [TestCase(typeof(IAsyncSender<string>))]
+    [TestCase(typeof(IAsyncReceiver<string>))]
+    [TestCase(typeof(ISender<string, int>))]
+    [TestCase(typeof(IReceiver<string, int>))]
+    [TestCase(typeof(IAsyncSender<string, int>))]
+    [TestCase(typeof(IAsyncReceiver<string, int>))]
+    public void AddMessager_ShouldResolveService(Type serviceType)
     {
         var builder = new ContainerBuilder();
 
@@ -20,17 +29,7 @@ public sealed partial class ContainerBuilder_Tests
         using var container = builder.Build();
         using var scope = container.BeginLifetimeScope();
 
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(scope.ResolveOptional<ISender<string>>(), Is.Not.Null);
-            Assert.That(scope.ResolveOptional<IReceiver<string>>(), Is.Not.Null);
-            Assert.That(scope.ResolveOptional<IAsyncSender<string>>(), Is.Not.Null);
-            Assert.That(scope.ResolveOptional<IAsyncReceiver<string>>(), Is.Not.Null);
-            Assert.That(scope.ResolveOptional<ISender<string, int>>(), Is.Not.Null);
-            Assert.That(scope.ResolveOptional<IReceiver<string, int>>(), Is.Not.Null);
-            Assert.That(scope.ResolveOptional<IAsyncSender<string, int>>(), Is.Not.Null);
-            Assert.That(scope.ResolveOptional<IAsyncReceiver<string, int>>(), Is.Not.Null);
-        }
+        scope.ResolveOptional(serviceType).Should().NotBeNull();
     }
 
     [Test]
@@ -45,7 +44,7 @@ public sealed partial class ContainerBuilder_Tests
 
         var options = scope.Resolve<MessagerOptions>();
 
-        Assert.That(options.EnableLogging, Is.False);
+        options.EnableLogging.Should().BeFalse();
     }
 
     [Test]
@@ -58,11 +57,10 @@ public sealed partial class ContainerBuilder_Tests
         using var container = builder.Build();
         using var scope = container.BeginLifetimeScope();
 
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(scope.ResolveOptional<IRequestFactory>(), Is.Not.Null);
-            Assert.That(scope.ResolveOptional<IRequest<string>>(), Is.Not.Null);
-            Assert.That(scope.Resolve<IRequest<string>>().Invoke(), Is.EqualTo("pong"));
-        }
+        using var assertions = new AssertionScope();
+
+        scope.ResolveOptional<IRequestFactory>().Should().NotBeNull();
+        scope.ResolveOptional<IRequest<string>>().Should().NotBeNull();
+        scope.Resolve<IRequest<string>>().Invoke().Should().BeEquivalentTo("pong");
     }
 }
