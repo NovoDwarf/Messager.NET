@@ -1,3 +1,4 @@
+using FluentAssertions;
 using Messager.NET.PureDI;
 using Messager.NET.PureDI.Models;
 
@@ -18,9 +19,9 @@ public sealed class CompositionTests
 		subscription.Dispose();
 		composition.Messaging.Sender.Send("removed");
 
-		Assert.That(composition.BrokerFactory, Is.SameAs(composition.KeyedBrokerFactory));
-		Assert.That(composition.BrokerFactory, Is.Not.SameAs(otherComposition.BrokerFactory));
-		Assert.That(received, Is.EqualTo(["same composition"]));
+		composition.BrokerFactory.Should().BeSameAs(composition.KeyedBrokerFactory);
+		composition.BrokerFactory.Should().NotBeSameAs(otherComposition.BrokerFactory);
+		received.Should().Equal("same composition");
 	}
 
 	[Test]
@@ -32,7 +33,7 @@ public sealed class CompositionTests
 
 		composition.NumberSender.Send(42);
 
-		Assert.That(received, Is.EqualTo([42]));
+		received.Should().Equal(42);
 	}
 
 	[Test]
@@ -65,7 +66,7 @@ public sealed class CompositionTests
 		await messaging.AsyncSender.SendAsync("removed");
 		await messaging.AsyncKeyedSender.SendAsync("key", "removed");
 
-		Assert.That(received, Is.EqualTo(["keyed", "async", "async keyed"]));
+		received.Should().Equal("keyed", "async", "async keyed");
 	}
 
 	[Test]
@@ -75,6 +76,6 @@ public sealed class CompositionTests
 
 		var result = composition.StringLength.Invoke("Pure.DI");
 
-		Assert.That(result, Is.EqualTo(7));
+		result.Should().Be(7);
 	}
 }
