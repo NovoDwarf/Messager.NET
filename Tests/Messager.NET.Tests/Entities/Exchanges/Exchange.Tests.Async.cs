@@ -1,3 +1,4 @@
+using FluentAssertions;
 using Messager.NET.Entities;
 using Messager.NET.Receivers;
 using Messager.NET.Senders;
@@ -12,8 +13,8 @@ public sealed partial class Exchange_Tests
         var exchange = new Exchange();
         var sender = exchange.GetAsyncSender<string>();
 
-        Assert.That(sender, Is.Not.Null);
-        Assert.That(sender, Is.InstanceOf<IAsyncSender<string>>());
+        sender.Should().NotBeNull();
+        sender.Should().BeAssignableTo<IAsyncSender<string>>();
     }
 
     [Test]
@@ -22,8 +23,8 @@ public sealed partial class Exchange_Tests
         var exchange = new Exchange();
         var receiver = exchange.GetAsyncReceiver<string>();
 
-        Assert.That(receiver, Is.Not.Null);
-        Assert.That(receiver, Is.InstanceOf<IAsyncReceiver<string>>());
+        receiver.Should().NotBeNull();
+        receiver.Should().BeAssignableTo<IAsyncReceiver<string>>();
     }
 
     [Test]
@@ -33,7 +34,7 @@ public sealed partial class Exchange_Tests
         var sender = exchange.GetAsyncSender<int>();
         var receiver = exchange.GetAsyncReceiver<int>();
 
-        Assert.That(sender, Is.SameAs(receiver));
+        sender.Should().BeSameAs(receiver);
     }
 
     [Test]
@@ -48,6 +49,6 @@ public sealed partial class Exchange_Tests
         await using (receiver.Subscribe(async msg => { receivedValue = msg; await Task.CompletedTask; }))
             await sender.SendAsync("Test Async Message");
 
-        Assert.That(receivedValue, Is.EqualTo("Test Async Message"));
+        receivedValue.Should().Be("Test Async Message");
     }
 }

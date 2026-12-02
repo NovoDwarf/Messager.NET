@@ -1,3 +1,4 @@
+using FluentAssertions;
 using System.Runtime.CompilerServices;
 using Messager.NET.Queues;
 
@@ -17,7 +18,7 @@ public sealed partial class MessageQueue_Tests
     private static WeakReference EnqueueCollectablePayload(MessageQueue<object> queue)
     {
         var message = new object();
-        Assert.That(queue.TryEnqueue(message), Is.True);
+        queue.TryEnqueue(message).Should().BeTrue();
         return new WeakReference(message);
     }
 

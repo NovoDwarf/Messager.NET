@@ -1,3 +1,4 @@
+using FluentAssertions;
 using Messager.NET.Entities;
 using Messager.NET.Factories;
 using Microsoft.Extensions.Logging;
@@ -17,7 +18,7 @@ public sealed partial class Exchange_Tests
 
         exchange.GetKeyedSender<UnformattableKey, int>().Send(key, 42);
 
-        Assert.That(received, Is.EqualTo(42));
+        received.Should().Be(42);
     }
 
     private sealed class UnformattableKey
@@ -32,9 +33,9 @@ public sealed partial class Exchange_Tests
         var loggerFactory = LoggerFactory.Create(_ => { });
         var exchange = new Exchange(loggerFactory);
 
-        Assert.That(exchange, Is.Not.Null);
-        Assert.That(exchange, Is.InstanceOf<IBrokerFactory>());
-        Assert.That(exchange, Is.InstanceOf<IKeyedBrokerFactory>());
+        exchange.Should().NotBeNull();
+        exchange.Should().BeAssignableTo<IBrokerFactory>();
+        exchange.Should().BeAssignableTo<IKeyedBrokerFactory>();
     }
 
 }
