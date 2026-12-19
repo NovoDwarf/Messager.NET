@@ -1,3 +1,4 @@
+using FluentAssertions;
 using Messager.NET.Entities;
 using Messager.NET.Enums;
 using Messager.NET.Receivers;
@@ -32,11 +33,11 @@ public sealed partial class Subscription_Tests
 
         CollectGarbage();
         await SendAsync(exchange, asynchronous, keyed);
-        Assert.That(_staticCalls, Is.EqualTo(1));
+        _staticCalls.Should().Be(1);
 
         await DisposeAsync(handle);
         await SendAsync(exchange, asynchronous, keyed);
-        Assert.That(_staticCalls, Is.EqualTo(1));
+        _staticCalls.Should().Be(1);
     }
 
     [TestCase(false, false, SubscriptionReference.Strong)]
@@ -55,17 +56,17 @@ public sealed partial class Subscription_Tests
         var (handle, target) = CreateSubscription(exchange, counter, asynchronous, keyed, reference);
 
         CollectGarbage();
-        Assert.That(target.IsAlive, Is.EqualTo(reference == SubscriptionReference.Strong));
+        target.IsAlive.Should().Be(reference == SubscriptionReference.Strong);
 
         await SendAsync(exchange, asynchronous, keyed);
-        Assert.That(counter.Calls, Is.EqualTo(reference == SubscriptionReference.Strong ? 1 : 0));
+        counter.Calls.Should().Be(reference == SubscriptionReference.Strong ? 1 : 0);
 
         await DisposeAsync(handle);
         CollectGarbage();
 
-        Assert.That(target.IsAlive, Is.False);
+        target.IsAlive.Should().BeFalse();
         await SendAsync(exchange, asynchronous, keyed);
-        Assert.That(counter.Calls, Is.EqualTo(reference == SubscriptionReference.Strong ? 1 : 0));
+        counter.Calls.Should().Be(reference == SubscriptionReference.Strong ? 1 : 0);
 
         GC.KeepAlive(handle);
         GC.KeepAlive(exchange);
@@ -82,10 +83,10 @@ public sealed partial class Subscription_Tests
         var target = CreateSubscriptionWithoutHandle(exchange, counter, asynchronous, keyed);
 
         CollectGarbage();
-        Assert.That(target.IsAlive, Is.True);
+        target.IsAlive.Should().BeTrue();
 
         await SendAsync(exchange, asynchronous, keyed);
-        Assert.That(counter.Calls, Is.EqualTo(1));
+        counter.Calls.Should().Be(1);
 
         GC.KeepAlive(exchange);
     }
@@ -102,13 +103,13 @@ public sealed partial class Subscription_Tests
         var (handle, target) = CreateWeakMulticast(exchange, survivor, asynchronous, keyed);
 
         CollectGarbage();
-        Assert.That(target.IsAlive, Is.False);
+        target.IsAlive.Should().BeFalse();
         await SendAsync(exchange, asynchronous, keyed);
-        Assert.That(counter.Calls, Is.EqualTo(1));
+        counter.Calls.Should().Be(1);
 
         await DisposeAsync(handle);
         await SendAsync(exchange, asynchronous, keyed);
-        Assert.That(counter.Calls, Is.EqualTo(1));
+        counter.Calls.Should().Be(1);
         GC.KeepAlive(survivor);
     }
 
@@ -137,7 +138,7 @@ public sealed partial class Subscription_Tests
             receiver.Unsubscribe(second.HandleAsync);
 
         await SendAsync(exchange, true, keyed);
-        Assert.That(counter.Calls, Is.EqualTo(2));
+        counter.Calls.Should().Be(2);
 
         if (keyed)
             keyedReceiver.Unsubscribe(Key, handler);
@@ -145,7 +146,7 @@ public sealed partial class Subscription_Tests
             receiver.Unsubscribe(handler);
 
         await SendAsync(exchange, true, keyed);
-        Assert.That(counter.Calls, Is.EqualTo(2));
+        counter.Calls.Should().Be(2);
         GC.KeepAlive(handler);
     }
 }

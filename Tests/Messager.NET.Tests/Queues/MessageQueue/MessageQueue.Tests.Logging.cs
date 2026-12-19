@@ -16,8 +16,7 @@ public sealed partial class MessageQueue_Tests
 
         await queue.EnqueueAsync(1);
 
-        var observed = await Assert.ThrowsAsync<InvalidOperationException>(
-            async () => await queue.Completion.WaitAsync(DefaultTimeout));
+        var observed = await Assert.ThrowsAsync<InvalidOperationException>(async () => await queue.Completion.WaitAsync(DefaultTimeout));
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await queue.DisposeAsync());
 
         using (Assert.EnterMultipleScope())
@@ -42,12 +41,8 @@ public sealed partial class MessageQueue_Tests
 
         await queue.EnqueueAsync(1);
 
-        await Assert.ThatAsync(
-            async () => await queue.Completion.WaitAsync(DefaultTimeout),
-            Throws.InstanceOf<OperationCanceledException>());
-        await Assert.ThatAsync(
-            async () => await queue.DisposeAsync(),
-            Throws.InstanceOf<OperationCanceledException>());
+        await Assert.ThatAsync(async () => await queue.Completion.WaitAsync(DefaultTimeout), Throws.InstanceOf<OperationCanceledException>());
+        await Assert.ThatAsync(async () => await queue.DisposeAsync(), Throws.InstanceOf<OperationCanceledException>());
 
         using (Assert.EnterMultipleScope())
         {

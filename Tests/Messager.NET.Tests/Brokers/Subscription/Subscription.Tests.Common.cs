@@ -1,3 +1,4 @@
+using FluentAssertions;
 using Messager.NET.Entities;
 
 namespace Messager.NET.Tests.Brokers.Subscription;
@@ -32,7 +33,7 @@ public sealed partial class Subscription_Tests
             exchange.GetSender<int>().Send(1);
 
 
-        Assert.That(calls, Is.EqualTo(1));
+        calls.Should().Be(1);
     }
 
     [TestCase(false)]
@@ -53,7 +54,7 @@ public sealed partial class Subscription_Tests
         subscription.Dispose();
         Send();
 
-        Assert.That(calls, Is.EqualTo([10, 11, 10]));
+        calls.Should().Equal(10, 11, 10);
 
         return;
 
@@ -90,7 +91,7 @@ public sealed partial class Subscription_Tests
         else
             exchange.GetSender<int>().Send(1);
 
-        Assert.That(calls, Is.EqualTo([2]));
+        calls.Should().Equal(2);
     }
 
     [Test]
@@ -112,7 +113,7 @@ public sealed partial class Subscription_Tests
         await Task.Run(() => sender.Send(Key, 1));
         await subscribeTask!;
 
-        Assert.That(completedInsideHandler, Is.True);
+        completedInsideHandler.Should().BeTrue();
     }
 
     [Test]
@@ -137,9 +138,9 @@ public sealed partial class Subscription_Tests
         try
         {
             sender.Send(Key, 1);
-            Assert.That(calls, Is.Zero);
+            calls.Should().Be(0);
             sender.Send(Key, 2);
-            Assert.That(calls, Is.EqualTo(1));
+            calls.Should().Be(1);
         }
         finally
         {

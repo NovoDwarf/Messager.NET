@@ -1,3 +1,4 @@
+using FluentAssertions;
 using Messager.NET.Entities;
 using Messager.NET.Factories;
 using Messager.NET.Receivers;
@@ -13,9 +14,9 @@ public sealed partial class Exchange_Tests
     {
         var exchange = new Exchange();
 
-        Assert.That(exchange, Is.Not.Null);
-        Assert.That(exchange, Is.InstanceOf<IBrokerFactory>());
-        Assert.That(exchange, Is.InstanceOf<IKeyedBrokerFactory>());
+        exchange.Should().NotBeNull();
+        exchange.Should().BeAssignableTo<IBrokerFactory>();
+        exchange.Should().BeAssignableTo<IKeyedBrokerFactory>();
     }
 
     [Test]
@@ -24,8 +25,8 @@ public sealed partial class Exchange_Tests
         var exchange = new Exchange();
         var sender = exchange.GetSender<string>();
 
-        Assert.That(sender, Is.Not.Null);
-        Assert.That(sender, Is.InstanceOf<ISender<string>>());
+        sender.Should().NotBeNull();
+        sender.Should().BeAssignableTo<ISender<string>>();
     }
 
     [Test]
@@ -34,8 +35,8 @@ public sealed partial class Exchange_Tests
         var exchange = new Exchange();
         var receiver = exchange.GetReceiver<string>();
 
-        Assert.That(receiver, Is.Not.Null);
-        Assert.That(receiver, Is.InstanceOf<IReceiver<string>>());
+        receiver.Should().NotBeNull();
+        receiver.Should().BeAssignableTo<IReceiver<string>>();
     }
 
     [Test]
@@ -45,7 +46,7 @@ public sealed partial class Exchange_Tests
         var sender = exchange.GetSender<int>();
         var receiver = exchange.GetReceiver<int>();
 
-        Assert.That(sender, Is.SameAs(receiver));
+        sender.Should().BeSameAs(receiver);
     }
 
     [Test]
@@ -55,7 +56,7 @@ public sealed partial class Exchange_Tests
         var sender1 = exchange.GetSender<string>();
         var sender2 = exchange.GetSender<int>();
 
-        Assert.That(sender1, Is.Not.SameAs(sender2));
+        sender1.Should().NotBeSameAs(sender2);
     }
 
     [Test]
@@ -65,7 +66,7 @@ public sealed partial class Exchange_Tests
         var sender1 = exchange.GetSender<string>();
         var sender2 = exchange.GetSender<string>();
 
-        Assert.That(sender1, Is.SameAs(sender2));
+        sender1.Should().BeSameAs(sender2);
     }
 
     [Test]
@@ -79,6 +80,6 @@ public sealed partial class Exchange_Tests
         using (receiver.Subscribe(msg => receivedValue = msg))
             sender.Send("Test Message");
 
-        Assert.That(receivedValue, Is.EqualTo("Test Message"));
+        receivedValue.Should().Be("Test Message");
     }
 }

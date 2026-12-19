@@ -1,3 +1,4 @@
+using FluentAssertions;
 using Messager.NET.Entities;
 
 namespace Messager.NET.Tests.Entities.WeakActions;
@@ -13,7 +14,7 @@ public sealed partial class WeakAction_Tests
 
         var result = weakAction.Matches(action2);
 
-        Assert.That(result, Is.True);
+        result.Should().BeTrue();
     }
 
     [Test]
@@ -26,7 +27,7 @@ public sealed partial class WeakAction_Tests
 
         var result = weakAction.Matches(action2);
 
-        Assert.That(result, Is.True);
+        result.Should().BeTrue();
     }
 
     [Test]
@@ -39,7 +40,7 @@ public sealed partial class WeakAction_Tests
 
         var result = weakAction.Matches(action2);
 
-        Assert.That(result, Is.False);
+        result.Should().BeFalse();
     }
 
     [Test]
@@ -55,7 +56,7 @@ public sealed partial class WeakAction_Tests
 
         var result = weakAction.Matches(action2);
 
-        Assert.That(result, Is.False);
+        result.Should().BeFalse();
     }
 
     [Test]
@@ -68,7 +69,7 @@ public sealed partial class WeakAction_Tests
 
         var result = weakAction.Matches(action2);
 
-        Assert.That(result, Is.False);
+        result.Should().BeFalse();
     }
 
     [Test]

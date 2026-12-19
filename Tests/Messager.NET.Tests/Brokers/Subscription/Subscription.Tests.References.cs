@@ -1,3 +1,4 @@
+using FluentAssertions;
 using Messager.NET.Entities;
 using Messager.NET.Enums;
 using Messager.NET.Receivers;
@@ -17,7 +18,7 @@ public sealed partial class Subscription_Tests
         Unsubscribe(exchange, target, keyed);
         CollectGarbage();
 
-        Assert.That(target.IsAlive, Is.False);
+        target.IsAlive.Should().BeFalse();
 
         await DisposeAsync(handle);
 
@@ -54,12 +55,12 @@ public sealed partial class Subscription_Tests
 
         await SendAsync(exchange, true, keyed);
 
-        Assert.That(counter.Calls, Is.EqualTo(1));
+        counter.Calls.Should().Be(1);
 
         await second.DisposeAsync();
         await SendAsync(exchange, true, keyed);
 
-        Assert.That(counter.Calls, Is.EqualTo(1));
+        counter.Calls.Should().Be(1);
         GC.KeepAlive(subscriber);
     }
 
@@ -91,7 +92,7 @@ public sealed partial class Subscription_Tests
         await send.WaitAsync(DefaultTimeout);
         await SendAsync(exchange, true, keyed);
 
-        Assert.That(calls, Is.EqualTo(1));
+        calls.Should().Be(1);
         await handle.DisposeAsync();
 
         return;
@@ -136,7 +137,7 @@ public sealed partial class Subscription_Tests
             await second.DisposeAsync();
             await SendAsync(exchange, true, keyed);
 
-            Assert.That(counter.Calls, Is.EqualTo(calls));
+            counter.Calls.Should().Be(calls);
 
             continue;
 
