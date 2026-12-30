@@ -17,8 +17,8 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Meziantou.Analyzer" Version="3.0.342" PrivateAssets="all"/>
-        <PackageReference Include="Roslynator.Analyzers" Version="5.0.1" PrivateAssets="all"/>
+        <PackageReference Include="Meziantou.Analyzer" Version="3.0.367" PrivateAssets="all"/>
+        <PackageReference Include="Roslynator.Analyzers" Version="5.1.1" PrivateAssets="all"/>
     </ItemGroup>
 
     <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Messager.NET.Core' Or '$(MSBuildProjectName)' == 'Messager.NET' Or '$(MSBuildProjectName)' == 'Messager.NET.Microsoft.DependencyInjection' Or '$(MSBuildProjectName)' == 'Messager.NET.Autofac' Or '$(MSBuildProjectName)' == 'Messager.NET.PureDI'">
