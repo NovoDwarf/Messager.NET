@@ -35,7 +35,7 @@ jobs:
         run: dotnet run --project Sources/Messager.NET.Benchmarks -c Release -f "$BENCHMARK_FRAMEWORK" -- --filter "$BENCHMARK_FILTER" --exporters json
       - name: Upload benchmark reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: benchmark-results-${{ inputs.framework }}
           path: BenchmarkDotNet.Artifacts/
